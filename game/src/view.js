@@ -128,7 +128,8 @@ function roadRail(run) {
       const state = room.id === run.at ? 'here'
         : run.visited.includes(room.id) ? 'done' : '';
       const boss = room.kind === 'boss' ? 'boss' : '';
-      return `<span class="rail-node ${state} ${boss}" title="${ROOM_KINDS[room.kind].label}">${ROOM_KINDS[room.kind].mark}</span>`;
+      const mark = room.kind === 'boss' ? 'BOSS' : ROOM_KINDS[room.kind].mark;
+      return `<span class="rail-node ${state} ${boss}" title="${ROOM_KINDS[room.kind].label}">${mark}</span>`;
     }).join('');
     return `<div class="rail-floor">${nodes}</div>`;
   }).join('');
@@ -196,6 +197,13 @@ function combatScreen(app) {
     });
   }).join('');
   const log = fight.log.slice(-3).map((line) => `<div>${line}</div>`).join('');
+  const incoming = alive.reduce((sum, foe) => {
+    const intent = currentIntent(foe);
+    if (intent.kind !== 'strike') return sum;
+    let each = intent.value + foe.strength;
+    if (foe.weak > 0) each = Math.floor(each * 0.75);
+    return sum + each * (intent.hits ?? 1);
+  }, 0);
   return `
   <div class="turn-banner">Turn ${fight.turn} — ${fight.room.kind === 'boss'
     ? 'the furnace door' : `floor ${fight.room.floor + 1} of the road`}</div>
@@ -223,6 +231,8 @@ function combatScreen(app) {
     <div class="hand">${hand}</div>
     <div class="pile discard"><div class="stack">${fight.discardPile.length}</div>Discard</div>
     <div class="pile exhaust"><div class="stack">${fight.exhaustPile.length}</div>Exhaust</div>
+    <div class="incoming ${incoming > fight.block ? 'danger' : ''}">
+      Incoming <b>${incoming}</b> · Block <b>${fight.block}</b></div>
     <button type="button" class="end-turn" data-action="end-turn">End Turn (E)</button>
   </section>`;
 }

@@ -88,7 +88,7 @@ button:focus-visible, [tabindex]:focus-visible {
 }
 .rail-node.done { background: var(--teal); border-color: var(--teal); color: #fff; }
 .rail-node.here { border-color: var(--ember); color: #ffb08a; box-shadow: 0 0 0 3px rgba(217,85,30,.35); }
-.rail-node.boss { width: 44px; height: 44px; border-color: var(--blood); color: #ff9a8a; font-size: 18px; }
+.rail-node.boss { width: 58px; height: 40px; border-radius: 12px; border-color: var(--blood); color: #ff9a8a; font-size: 15px; letter-spacing: 1px; }
 .rail-caption { text-align: center; color: var(--ash); font-size: 13px; margin-top: 8px; line-height: 1.4; }
 
 .fighter { position: absolute; bottom: 26px; text-align: center; }
@@ -182,6 +182,14 @@ button:focus-visible, [tabindex]:focus-visible {
 .pile.discard .stack { background: repeating-linear-gradient(-45deg, #3c4652 0 8px, #2e3640 8px 16px); }
 .pile.exhaust { right: 18px; }
 .pile.exhaust .stack { background: #241b13; border-color: var(--ash); color: var(--ash); }
+.incoming {
+  position: absolute; right: 18px; bottom: 228px; z-index: 7; text-align: center;
+  background: rgba(18,13,9,.9); color: var(--bone-dim); border: 2px solid var(--ink-soft);
+  border-radius: 10px; padding: 7px 14px; font-size: 17px;
+}
+.incoming b { color: var(--bone); font-size: 20px; }
+.incoming.danger { border-color: var(--blood); color: #ffb08a; }
+.incoming.danger b { color: #ff8a6b; }
 .end-turn {
   position: absolute; right: 18px; bottom: 150px; z-index: 7;
   background: var(--ember); color: #fff; border: 3px solid #5d2408;
@@ -190,7 +198,7 @@ button:focus-visible, [tabindex]:focus-visible {
 }
 .end-turn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d2408; }
 .hand {
-  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
   display: flex; justify-content: center;
 }
 .card {
