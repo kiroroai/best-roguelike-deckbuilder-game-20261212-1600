@@ -47,6 +47,7 @@ export function startFight(run, room) {
     playedThisFight: 0,
     log: [],
     floaters: [],
+    combo: '',
     over: null,
   };
   beginTurn(run, fight, true);
@@ -62,6 +63,7 @@ export function beginTurn(run, fight, first = false) {
   fight.block = first ? fight.block : 0;
   fight.kindling = 0;
   fight.thorns = 0;
+  fight.combo = '';
   fight.maxEnergy = 3 + (fight.powers.includes('energy') ? 1 : 0);
   fight.energy = fight.maxEnergy;
   const stoke = fight.powers.find((power) => power.startsWith('stoke'));
@@ -103,6 +105,7 @@ export function playCard(run, fight, handIndex, targetUid) {
   if (view.target === 'foe' && targets.length === 0) {
     return { ok: false, why: 'Choose an enemy.' };
   }
+  fight.floaters = [];
   fight.energy -= cost;
   fight.playedThisFight += 1;
   fight.hand.splice(handIndex, 1);
@@ -126,7 +129,15 @@ function pickTargets(fight, view, targetUid) {
 function applyCard(run, fight, view, targets) {
   const fx = view.fx;
   if (fx.block) fight.block += fx.block;
-  if (fx.kindle) fight.kindling += fx.kindle;
+  if (fx.blockPerBurn) {
+    const totalBurn = fight.foes.reduce((sum, foe) => sum + Math.max(0, foe.burn), 0);
+    fight.block += fx.blockPerBurn * totalBurn;
+    if (totalBurn > 0) fight.combo = `ASH LEDGER: Burn becomes +${totalBurn} Block`;
+  }
+  if (fx.kindle) {
+    fight.kindling += fx.kindle;
+    fight.combo = `KINDLING +${fight.kindling} waiting for the next stamp`;
+  }
   if (fx.thorns) fight.thorns += fx.thorns;
   if (fx.energy) fight.energy += fx.energy;
   if (fx.heal) run.hp = Math.min(run.maxHp, run.hp + fx.heal);
@@ -138,6 +149,10 @@ function applyCard(run, fight, view, targets) {
     if (fx.vulnerable) foe.vulnerable += fx.vulnerable;
     if (fx.burn) foe.burn += fx.burn;
     if (fx.damage) {
+      if (fight.kindling > 0) fight.combo = `KINDLING +${fight.kindling} rides ${view.name}`;
+      if (fx.perBurn && foe.burn > 0) {
+        fight.combo = `${view.name.toUpperCase()} feeds on Burn +${fx.perBurn * foe.burn}`;
+      }
       const hits = fx.hits ?? 1;
       for (let hit = 0; hit < hits; hit += 1) {
         let amount = fx.damage + (hit === 0 ? fight.kindling : 0);
@@ -147,6 +162,13 @@ function applyCard(run, fight, view, targets) {
       }
       fight.kindling = 0;
     }
+  }
+  if (fx.relay && targets.some((foe) => foe.burn > 0)) {
+    fight.energy += 1;
+    drawCards(run, fight, 1);
+    fight.combo = 'RELAY: Burning target refunds 1 Energy, draw 1';
+    fight.floaters.push({ uid: targets[0].uid, text: 'RELAY +1', tone: 'relay' });
+    fight.log.push('The Relay Stamp catches fire and pays for itself.');
   }
   if (fx.draw) drawCards(run, fight, fx.draw);
   if (fx.discardRandom && fight.hand.length > 0) {
@@ -164,11 +186,16 @@ function dealToFoe(fight, foe, amount) {
   const through = Math.max(0, dealt - foe.block);
   foe.block = Math.max(0, foe.block - dealt);
   foe.hp = Math.max(0, foe.hp - through);
-  fight.floaters.push({ uid: foe.uid, text: `-${through}`, tone: 'hurt' });
+  fight.floaters.push({
+    uid: foe.uid,
+    text: through > 0 ? `-${through}` : 'BLOCKED',
+    tone: foe.vulnerable > 0 && through > 0 ? 'crit' : 'hurt',
+  });
 }
 
 export function endTurn(run, fight) {
   if (fight.over) return;
+  fight.floaters = [];
   fight.discardPile.push(...fight.hand);
   fight.hand = [];
   for (const foe of fight.foes) {
@@ -205,7 +232,7 @@ function actIntent(run, fight, foe) {
       const through = Math.max(0, amount - fight.block);
       fight.block = Math.max(0, fight.block - amount);
       run.hp = Math.max(0, run.hp - through);
-      fight.floaters.push({ uid: 'courier', text: `-${through}`, tone: 'hurt' });
+      fight.floaters.push({ uid: 'courier', text: through > 0 ? `-${through}` : 'BLOCKED', tone: 'hurt' });
       if (fight.thorns > 0 && through >= 0) {
         foe.hp = Math.max(0, foe.hp - fight.thorns);
         fight.floaters.push({ uid: foe.uid, text: `RETURN -${fight.thorns}`, tone: 'burn' });

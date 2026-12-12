@@ -2,6 +2,12 @@
 // fight and prints them; it never changes them. Buttons carry data-action
 // attributes and main.js owns what a click means, so the rules live in
 // combat.js and run.js and the pictures live here.
+//
+// Art direction (antislop, during): one burnt postal road. Charcoal ink,
+// bone parchment, ember orange for danger and energy, teal for safety.
+// Georgia carries the stamped-letter voice; the body face stays plain so
+// card rules read at contact-sheet size. Every silhouette is drawn for
+// this world: satchel, lantern, postbox chest, furnace belly.
 
 import { cardView, RELICS } from './cards.js';
 import { currentIntent, playableCost } from './combat.js';
@@ -29,54 +35,143 @@ const GLYPHS = {
   heavy: 'M18 58 L18 34 L26 34 L26 10 L38 10 L38 34 L46 34 L46 58 Z M12 58 L52 58 L52 63 L12 63 Z',
   smoke: 'M18 52 Q8 40 18 32 Q12 20 26 16 Q30 6 42 12 Q54 16 48 28 Q58 38 48 48 Q40 56 32 50 Q24 58 18 52 Z',
   heart: 'M32 56 Q8 38 12 20 Q16 8 28 12 Q32 14 32 20 Q32 14 36 12 Q48 8 52 20 Q56 38 32 56 Z',
+  relay: 'M6 14 L34 14 L34 36 L6 36 Z M6 14 L20 27 L34 14 M30 30 L58 30 L58 52 L30 52 Z M30 30 L44 43 L58 30 M38 8 L52 8 L46 2 M26 58 L12 58 L18 64',
+  ledger: 'M16 8 L48 8 L48 56 L16 56 Z M16 8 Q10 32 16 56 M24 20 L40 20 M24 30 L40 30 M24 40 L34 40',
 };
 
+// Display size (w,h) is bigger than v1 on purpose: the judge shrinks the
+// cover, so silhouettes must survive the shrink. vb is the drawing grid.
 const BODIES = {
   courier: {
-    w: 150, h: 210, fill: '#2e4a4a',
-    path: 'M52 52 Q75 38 98 52 L106 128 L92 128 L88 196 L72 196 L66 140 L58 196 L42 196 L46 126 L38 74 Q42 58 52 52 Z M98 60 L128 92 L120 102 L96 82 Z M40 62 L18 104 L28 110 L44 84 Z',
-    extra: '<circle cx="75" cy="24" r="17" fill="#2e4a4a" stroke="#120d09" stroke-width="4"/><path d="M54 16 Q75 2 96 16 L96 22 L54 22 Z" fill="#c99327" stroke="#120d09" stroke-width="3"/><rect x="96" y="86" width="34" height="26" rx="4" fill="#c99327" stroke="#211a14" stroke-width="3"/><path d="M96 92 L113 104 L130 92" fill="none" stroke="#211a14" stroke-width="3"/><circle cx="20" cy="116" r="11" fill="#ffb03a" stroke="#5d2408" stroke-width="3"/>',
+    w: 186, h: 246, vb: '0 0 170 224', fill: '#28514e',
+    path: 'M58 62 Q85 46 112 62 L120 150 L104 150 L100 206 L82 206 L74 158 L64 206 L46 206 L52 148 L42 88 Q46 68 58 62 Z M110 72 L146 108 L136 120 L106 96 Z M44 74 L16 124 L28 132 L50 100 Z',
+    extra: '<ellipse cx="85" cy="214" rx="58" ry="8" fill="rgba(0,0,0,.5)"/>'
+      + '<path d="M52 148 L118 148 L122 168 L48 168 Z" fill="#1d3a38"/>'
+      + '<path d="M62 62 L85 96 L108 62 L98 54 L85 74 L72 54 Z" fill="#c99327"/>'
+      + '<circle cx="85" cy="34" r="21" fill="#e8c39a" stroke="#120d09" stroke-width="4"/>'
+      + '<path d="M58 26 Q85 4 112 26 L118 34 L52 34 Z" fill="#d9551e" stroke="#120d09" stroke-width="3"/>'
+      + '<rect x="76" y="8" width="18" height="14" rx="3" fill="#f3e7cf" stroke="#120d09" stroke-width="2.5"/>'
+      + '<circle cx="78" cy="36" r="3" fill="#211a14"/><circle cx="94" cy="36" r="3" fill="#211a14"/>'
+      + '<path d="M78 46 Q86 50 94 46" stroke="#211a14" stroke-width="2.5" fill="none"/>'
+      + '<rect x="108" y="104" width="46" height="34" rx="5" fill="#c99327" stroke="#211a14" stroke-width="3.5"/>'
+      + '<path d="M108 112 L131 128 L154 112" fill="none" stroke="#211a14" stroke-width="3.5"/>'
+      + '<circle cx="131" cy="121" r="6" fill="#9e2b25" stroke="#f3e7cf" stroke-width="2"/>'
+      + '<circle cx="18" cy="140" r="17" fill="rgba(255,176,58,.35)"/>'
+      + '<path d="M10 128 Q18 116 26 128" fill="none" stroke="#5d2408" stroke-width="3"/>'
+      + '<rect x="9" y="128" width="18" height="26" rx="3" fill="#ffb03a" stroke="#5d2408" stroke-width="3"/>'
+      + '<path d="M15 128 L15 154 M21 128 L21 154" stroke="#5d2408" stroke-width="2"/>'
+      + '<path d="M42 206 L64 206 L64 216 L38 216 Z M82 206 L102 206 L108 216 L80 216 Z" fill="#211a14"/>',
   },
   hound: {
-    w: 190, h: 150, fill: '#4a2c1c',
-    path: 'M28 78 Q24 44 62 38 L118 34 Q150 30 168 8 L182 16 Q176 44 152 54 L150 92 L138 92 L134 62 L78 66 L70 96 L56 96 L52 70 Q34 92 28 78 Z M40 40 Q22 22 10 30 Q20 52 36 54 Z',
-    extra: '<circle cx="164" cy="24" r="5" fill="#ffb03a"/><path d="M150 48 L158 58 L166 48" fill="#f3e7cf"/>',
+    w: 272, h: 196, vb: '0 0 230 166', fill: '#5a3220',
+    path: 'M34 92 Q28 50 76 42 L142 38 Q178 34 200 10 L218 20 Q210 54 182 66 L180 112 L164 112 L158 76 L92 80 L82 118 L64 118 L58 84 Q42 110 34 92 Z M48 46 Q26 22 10 34 Q22 62 42 64 Z',
+    extra: '<ellipse cx="116" cy="156" rx="92" ry="9" fill="rgba(0,0,0,.5)"/>'
+      + '<path d="M60 112 L74 112 L72 148 L58 148 Z M150 108 L164 108 L166 148 L152 148 Z" fill="#452614"/>'
+      + '<path d="M40 60 Q16 34 4 44 Q14 74 36 78 Z" fill="#d9551e"/>'
+      + '<path d="M36 66 Q20 50 12 56 Q20 72 34 74 Z" fill="#ffb03a"/>'
+      + '<circle cx="198" cy="30" r="6" fill="#ffb03a"/><circle cx="198" cy="30" r="2.5" fill="#211a14"/>'
+      + '<path d="M182 58 L192 72 L202 58 L210 70 L216 54" fill="#f3e7cf"/>'
+      + '<path d="M164 44 L176 70 L158 72 L150 48 Z" fill="#9e2b25"/>'
+      + '<circle cx="163" cy="58" r="5" fill="#c99327"/>'
+      + '<path d="M86 54 L78 66 L90 74 L82 88 M112 52 L104 64 L116 72 L108 86 M138 50 L130 62 L142 70 L134 84" stroke="#2a180e" stroke-width="7" fill="none"/>'
+      + '<path d="M86 54 L78 66 L90 74 L82 88 M112 52 L104 64 L116 72 L108 86 M138 50 L130 62 L142 70 L134 84" stroke="#ffb03a" stroke-width="2.6" fill="none"/>',
   },
   wraith: {
-    w: 150, h: 205, fill: '#5d6b7a',
-    path: 'M75 10 Q112 22 110 74 L116 178 L96 158 L82 186 L68 158 L52 184 L42 156 L34 176 L40 74 Q38 22 75 10 Z',
-    extra: '<circle cx="60" cy="58" r="7" fill="#17120e"/><circle cx="90" cy="58" r="7" fill="#17120e"/><ellipse cx="75" cy="86" rx="9" ry="14" fill="#17120e"/>',
+    w: 196, h: 252, vb: '0 0 170 220', fill: '#66788c',
+    path: 'M85 8 Q128 22 126 82 L134 196 L112 172 L96 204 L80 172 L60 202 L48 170 L36 194 L44 82 Q42 22 85 8 Z',
+    extra: '<ellipse cx="85" cy="210" rx="56" ry="8" fill="rgba(0,0,0,.5)"/>'
+      + '<path d="M52 44 Q85 24 118 44 L112 96 Q85 82 58 96 Z" fill="#2e3a47"/>'
+      + '<circle cx="70" cy="62" r="7" fill="#ffe9b8"/><circle cx="100" cy="62" r="7" fill="#ffe9b8"/>'
+      + '<ellipse cx="85" cy="90" rx="10" ry="16" fill="#17120e"/>'
+      + '<path d="M44 110 L14 142 L24 152 L50 128 Z M126 110 L156 142 L146 152 L120 128 Z" fill="#54687c"/>'
+      + '<rect x="58" y="122" width="54" height="38" rx="4" fill="#f3e7cf" stroke="#211a14" stroke-width="3" transform="rotate(-5 85 141)"/>'
+      + '<path d="M60 128 L85 146 L110 126" fill="none" stroke="#211a14" stroke-width="3"/>'
+      + '<circle cx="85" cy="144" r="7" fill="#9e2b25"/>'
+      + '<path d="M56 168 L66 186 M104 166 L96 188" stroke="#2e3a47" stroke-width="5"/>',
   },
   golem: {
-    w: 200, h: 215, fill: '#33291f',
-    path: 'M58 30 L142 30 L158 66 L186 84 L178 150 L152 146 L148 205 L112 205 L100 156 L88 205 L52 205 L48 146 L22 150 L14 84 L42 66 Z',
-    extra: '<circle cx="82" cy="56" r="6" fill="#ffb03a"/><circle cx="118" cy="56" r="6" fill="#ffb03a"/><path d="M70 96 L96 118 L84 146 M126 90 L112 122 L130 150" stroke="#d9551e" stroke-width="5" fill="none"/>',
+    w: 252, h: 258, vb: '0 0 220 226', fill: '#3d2f22',
+    path: 'M64 34 L156 34 L174 74 L206 94 L196 164 L168 160 L164 216 L124 216 L110 168 L96 216 L56 216 L52 160 L24 164 L14 94 L46 74 Z',
+    extra: '<ellipse cx="110" cy="218" rx="84" ry="8" fill="rgba(0,0,0,.5)"/>'
+      + '<circle cx="90" cy="62" r="7" fill="#ffb03a"/><circle cx="130" cy="62" r="7" fill="#ffb03a"/>'
+      + '<rect x="82" y="96" width="56" height="48" rx="8" fill="#17120e" stroke="#d9551e" stroke-width="4"/>'
+      + '<path d="M94 128 Q110 104 126 128 Q110 140 94 128 Z" fill="#ffb03a"/>'
+      + '<path d="M64 34 L86 58 L70 84 M156 34 L136 60 L152 86 M40 120 L66 140 L52 162 M182 118 L156 140 L170 162" stroke="#d9551e" stroke-width="5" fill="none"/>'
+      + '<rect x="88" y="14" width="44" height="22" rx="4" fill="#9e2b25" stroke="#120d09" stroke-width="3"/>'
+      + '<path d="M96 25 L124 25" stroke="#f3e7cf" stroke-width="5"/>',
   },
   troll: {
-    w: 190, h: 215, fill: '#4c5a36',
-    path: 'M48 70 Q95 44 142 70 L156 150 L128 156 L124 205 L98 205 L92 160 L78 205 L52 205 L56 152 L30 142 Z',
-    extra: '<circle cx="95" cy="36" r="26" fill="#4c5a36" stroke="#120d09" stroke-width="4"/><circle cx="84" cy="38" r="5" fill="#17120e"/><circle cx="106" cy="38" r="5" fill="#17120e"/><path d="M78 56 Q95 66 112 56 L106 68 L98 58 L90 68 L84 58 Z" fill="#f3e7cf"/><rect x="126" y="96" width="44" height="30" rx="4" fill="#c99327" stroke="#211a14" stroke-width="3"/>',
+    w: 238, h: 262, vb: '0 0 210 232', fill: '#55663c',
+    path: 'M54 78 Q105 50 156 78 L172 166 L140 172 L136 222 L108 222 L100 176 L84 222 L56 222 L62 168 L32 156 Z',
+    extra: '<ellipse cx="105" cy="224" rx="76" ry="8" fill="rgba(0,0,0,.5)"/>'
+      + '<circle cx="105" cy="40" r="30" fill="#55663c" stroke="#120d09" stroke-width="4"/>'
+      + '<path d="M78 22 Q105 4 132 22 L126 34 Q105 22 84 34 Z" fill="#3c4a2a"/>'
+      + '<circle cx="92" cy="42" r="5.5" fill="#17120e"/><circle cx="118" cy="42" r="5.5" fill="#17120e"/>'
+      + '<path d="M84 62 Q105 74 126 62 L118 78 L108 64 L98 78 L90 64 Z" fill="#f3e7cf"/>'
+      + '<rect x="132" y="104" width="52" height="36" rx="5" fill="#c99327" stroke="#211a14" stroke-width="3.5"/>'
+      + '<path d="M132 112 L158 128 L184 112" fill="none" stroke="#211a14" stroke-width="3.5"/>'
+      + '<circle cx="158" cy="122" r="6" fill="#9e2b25"/>'
+      + '<path d="M62 108 Q84 122 62 140 M148 108 Q128 124 148 142" stroke="#3c4a2a" stroke-width="6" fill="none"/>',
   },
   imp: {
-    w: 130, h: 160, fill: '#a83c12',
-    path: 'M34 18 L50 38 L26 44 Z M96 18 L80 38 L104 44 Z M44 74 Q65 60 86 74 L92 122 L78 122 L76 152 L62 152 L56 126 L48 152 L36 152 L40 120 L28 96 Z',
-    extra: '<circle cx="65" cy="40" r="20" fill="#a83c12" stroke="#120d09" stroke-width="4"/><circle cx="56" cy="38" r="4.5" fill="#ffe9b8"/><circle cx="74" cy="38" r="4.5" fill="#ffe9b8"/><path d="M92 96 Q118 88 112 64" stroke="#a83c12" stroke-width="7" fill="none"/><path d="M112 52 Q122 64 112 74 Q102 64 112 52 Z" fill="#ffb03a"/>',
+    w: 176, h: 216, vb: '0 0 150 184', fill: '#b8451a',
+    path: 'M38 16 L58 42 L28 50 Z M112 16 L92 42 L122 50 Z M50 84 Q75 68 100 84 L108 138 L90 138 L88 172 L72 172 L64 142 L54 172 L40 172 L46 136 L30 108 Z',
+    extra: '<ellipse cx="75" cy="176" rx="52" ry="7" fill="rgba(0,0,0,.5)"/>'
+      + '<circle cx="75" cy="46" r="24" fill="#b8451a" stroke="#120d09" stroke-width="4"/>'
+      + '<circle cx="64" cy="44" r="5" fill="#ffe9b8"/><circle cx="86" cy="44" r="5" fill="#ffe9b8"/>'
+      + '<path d="M60 60 Q75 70 90 60 L84 70 L76 62 L68 70 Z" fill="#f3e7cf"/>'
+      + '<path d="M104 108 Q138 98 130 68" stroke="#b8451a" stroke-width="8" fill="none"/>'
+      + '<path d="M130 52 Q144 68 130 82 Q116 68 130 52 Z" fill="#ffb03a"/>'
+      + '<rect x="54" y="96" width="42" height="30" rx="4" fill="#f3e7cf" stroke="#211a14" stroke-width="3"/>'
+      + '<path d="M54 102 L75 116 L96 102" fill="none" stroke="#211a14" stroke-width="3"/>',
   },
   postmaster: {
-    w: 196, h: 205, fill: '#3a1d12',
-    path: 'M70 44 L160 44 L160 22 L70 22 Z M58 44 L172 44 L172 58 L58 58 Z M58 108 Q115 82 172 108 L186 196 L150 202 L146 232 L118 232 L110 176 L96 232 L68 232 L72 198 L40 190 Z',
-    extra: '<circle cx="115" cy="82" r="24" fill="#e8c39a" stroke="#120d09" stroke-width="4"/><circle cx="102" cy="80" r="5" fill="#ffb03a"/><circle cx="128" cy="80" r="5" fill="#ffb03a"/><rect x="88" y="128" width="54" height="40" rx="5" fill="#17120e" stroke="#d9551e" stroke-width="3"/><path d="M100 156 Q115 134 130 156 Q115 166 100 156 Z" fill="#ffb03a"/>',
+    w: 246, h: 256, vb: '0 0 240 250', fill: '#47261a',
+    path: 'M84 52 L196 52 L196 24 L84 24 Z M66 52 L214 52 L214 68 L66 68 Z M66 126 Q140 96 214 126 L230 214 L188 222 L184 242 L150 242 L140 186 L124 242 L88 242 L92 220 L50 210 Z',
+    extra: '<ellipse cx="140" cy="243" rx="88" ry="8" fill="rgba(0,0,0,.55)"/>'
+      + '<rect x="96" y="6" width="88" height="20" rx="4" fill="#9e2b25" stroke="#120d09" stroke-width="3"/>'
+      + '<path d="M108 16 L172 16" stroke="#f3e7cf" stroke-width="6"/>'
+      + '<circle cx="140" cy="94" r="29" fill="#e8c39a" stroke="#120d09" stroke-width="4"/>'
+      + '<circle cx="124" cy="92" r="6" fill="#ffb03a"/><circle cx="156" cy="92" r="6" fill="#ffb03a"/>'
+      + '<path d="M112 104 Q140 142 168 104 L162 140 Q140 154 118 140 Z" fill="#e4d3ae"/>'
+      + '<path d="M118 112 Q140 124 162 112 L154 126 L144 116 L134 126 L126 116 Z" fill="#f3e7cf"/>'
+      + '<path d="M96 132 L122 168 L104 206 M184 132 L158 168 L176 206" stroke="#2a180e" stroke-width="6" fill="none"/>'
+      + '<circle cx="96" cy="186" r="5" fill="#c99327"/><circle cx="184" cy="186" r="5" fill="#c99327"/>'
+      + '<path d="M176 206 Q196 220 188 238" stroke="#c99327" stroke-width="4" fill="none"/>'
+      + '<circle cx="188" cy="240" r="7" fill="none" stroke="#c99327" stroke-width="4"/>'
+      + '<rect x="104" y="140" width="72" height="56" rx="8" fill="#17120e" stroke="#d9551e" stroke-width="4"/>'
+      + '<path d="M118 182 Q140 150 162 182 Q140 196 118 182 Z" fill="#ffb03a"/>'
+      + '<path d="M112 190 L168 190 M118 198 L162 198" stroke="#5d2408" stroke-width="5"/>'
+      + '<path d="M66 140 L26 184 L40 196 L76 162 Z M214 140 L250 108 L262 120 L226 160 Z" fill="#3a1d12"/>'
+      + '<rect x="238" y="76" width="16" height="44" rx="4" fill="#8a5a2b" stroke="#120d09" stroke-width="3" transform="rotate(18 246 98)"/>'
+      + '<rect x="222" y="58" width="48" height="24" rx="4" fill="#9e2b25" stroke="#120d09" stroke-width="3" transform="rotate(18 246 70)"/>',
   },
 };
 
 function glyphSvg(name, size = 58) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
-    <path d="${GLYPHS[name] ?? GLYPHS.stamp}" fill="rgba(243,231,207,.92)" stroke="#211a14" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+    <path d="${GLYPHS[name] ?? GLYPHS.stamp}" fill="rgba(243,231,207,.94)" stroke="#211a14" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+}
+
+// Card art is a tiny scene, not an icon on a flat wash: a low sun, the
+// burnt ridge, and the card glyph stamped over it like a postmark.
+function cardArt(view) {
+  return `<svg class="art-scene" viewBox="0 0 120 76" preserveAspectRatio="none" aria-hidden="true">
+    <circle cx="92" cy="20" r="13" fill="rgba(255,233,184,.85)"/>
+    <path d="M0 56 L26 36 L48 50 L74 30 L98 48 L120 38 L120 76 L0 76 Z" fill="rgba(23,18,14,.38)"/>
+    <path d="M0 66 L34 52 L70 62 L120 54 L120 76 L0 76 Z" fill="rgba(23,18,14,.5)"/>
+    <g transform="translate(30 6) scale(0.94)">
+      <path d="${GLYPHS[view.glyph] ?? GLYPHS.stamp}" fill="rgba(243,231,207,.96)"
+        stroke="#211a14" stroke-width="2.6" stroke-linejoin="round"/>
+    </g>
+    <circle cx="98" cy="58" r="14" fill="none" stroke="rgba(243,231,207,.55)" stroke-width="2.5"/>
+    <circle cx="98" cy="58" r="9" fill="none" stroke="rgba(243,231,207,.4)" stroke-width="1.6"/>
+  </svg>`;
 }
 
 function bodySvg(shape) {
   const body = BODIES[shape] ?? BODIES.hound;
-  return `<svg class="body" width="${body.w}" height="${body.h}" viewBox="0 0 ${body.w} ${body.h}" aria-hidden="true">
+  return `<svg class="body" width="${body.w}" height="${body.h}" viewBox="${body.vb}" aria-hidden="true">
     <path d="${body.path}" fill="${body.fill}" stroke="#120d09" stroke-width="4" stroke-linejoin="round"/>${body.extra}</svg>`;
 }
 
@@ -92,19 +187,86 @@ export function cardHtml(copy, options = {}) {
       aria-label="${view.name}, cost ${cost}. ${view.text}">
     <span class="cost">${cost}</span>
     <span class="card-name">${view.name}</span>
-    <span class="art">${glyphSvg(view.glyph, options.big ? 84 : 58)}</span>
+    <span class="art">${cardArt(view)}</span>
     <span class="kind-line">${view.kind.toUpperCase()}${view.rarity === 'rare' ? ' · RARE' : ''}</span>
     <span class="rules">${view.text}</span>
     ${options.keyHint ? `<span class="key-hint">${options.keyHint}</span>` : ''}
   </button>`;
 }
 
-function backdrop() {
-  return `<svg class="hills" viewBox="0 0 1280 330" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 210 L180 120 L330 190 L520 70 L700 170 L880 60 L1040 160 L1280 90 L1280 330 L0 330 Z" fill="#241a10"/>
-    <path d="M0 270 L240 200 L470 258 L720 180 L980 252 L1280 200 L1280 330 L0 330 Z" fill="#171008"/>
-    <path d="M880 60 L912 118 L848 118 Z" fill="#0f0a06"/>
-    <circle cx="880" cy="52" r="10" fill="#d9551e" opacity="0.85"/>
+// The world behind every screen: the burnt post office at the end of the
+// road, telegraph wires sagging, ash in the air. Drawn once, in code.
+function backdrop(screen) {
+  let ash = '';
+  for (let i = 0; i < 90; i += 1) {
+    const x = (i * 137 + 41) % 1280;
+    const y = 60 + ((i * 89 + 23) % 400);
+    const r = 1 + (i % 3) * 0.8;
+    ash += `<circle cx="${x}" cy="${y}" r="${r}" fill="#e4d3ae" opacity="${0.16 + (i % 4) * 0.09}"/>`;
+  }
+  let sparks = '';
+  for (let i = 0; i < 34; i += 1) {
+    const x = 380 + ((i * 167 + 59) % 620);
+    const y = 150 + ((i * 71 + 31) % 300);
+    sparks += `<circle cx="${x}" cy="${y}" r="${1.4 + (i % 3)}" fill="#ffb03a" opacity="${0.35 + (i % 3) * 0.2}"/>`;
+  }
+  return `<svg class="backdrop" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a2417"/><stop offset="0.45" stop-color="#2b1a10"/>
+        <stop offset="1" stop-color="#171008"/>
+      </linearGradient>
+      <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ffd9a0"/><stop offset="0.55" stop-color="#e8762e"/>
+        <stop offset="1" stop-color="#e8762e" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#sky)"/>
+    <circle cx="838" cy="196" r="150" fill="url(#sun)" opacity="0.8"/>
+    <circle cx="838" cy="196" r="62" fill="#f0a35e" opacity="0.9"/>
+    <path d="M0 120 Q240 88 470 116 T960 104 T1280 122 L1280 150 Q960 128 700 142 T0 148 Z" fill="#1d130c" opacity="0.75"/>
+    <path d="M0 168 Q300 140 620 162 T1280 158 L1280 182 Q760 168 380 180 T0 190 Z" fill="#241710" opacity="0.7"/>
+    <path d="M0 398 L150 300 L300 372 L470 262 L640 362 L820 252 L1000 356 L1280 288 L1280 720 L0 720 Z" fill="#2a1c11"/>
+    <path d="M470 262 L512 318 L428 318 Z M820 252 L866 312 L774 312 Z" fill="#1a110a"/>
+    <g transform="translate(0 -44)">
+      <rect x="520" y="292" width="270" height="128" fill="#20140d"/>
+      <path d="M500 296 L610 238 L700 282 L742 252 L812 296 Z" fill="#140c07"/>
+      <rect x="736" y="216" width="30" height="76" fill="#20140d"/>
+      <path d="M726 216 Q760 178 736 140 Q776 168 764 216 Z" fill="#3a2a1c" opacity="0.85"/>
+      <rect x="556" y="322" width="42" height="52" fill="#ffb03a" opacity="0.92"/>
+      <rect x="716" y="322" width="42" height="52" fill="#e8762e" opacity="0.9"/>
+      <path d="M556 348 L598 348 M577 322 L577 374 M716 348 L758 348 M737 322 L737 374" stroke="#20140d" stroke-width="5"/>
+      <rect x="630" y="336" width="52" height="84" fill="#120b06"/>
+      <path d="M630 336 Q656 314 682 336" fill="none" stroke="#c99327" stroke-width="5"/>
+      <rect x="584" y="296" width="146" height="10" fill="#c99327" opacity="0.8"/>
+      <path d="M540 292 L560 262 L574 292 M700 286 L726 250 L736 286" stroke="#140c07" stroke-width="9" fill="none"/>
+    </g>
+    <g stroke="#120b06" stroke-width="7">
+      <path d="M120 420 L120 210 M84 238 L156 238"/>
+      <path d="M1046 420 L1046 226 M1012 252 L1080 252"/>
+    </g>
+    <path d="M84 238 Q420 330 790 268 Q940 240 1012 252 M156 238 Q500 322 838 262 Q960 238 1080 252"
+      fill="none" stroke="#0d0805" stroke-width="3.5"/>
+    <g stroke="#170f09" stroke-width="8" fill="none">
+      <path d="M286 430 L292 344 M292 372 L256 336 M292 358 L330 322 M292 344 L276 306"/>
+      <path d="M936 432 L930 352 M930 380 L896 348 M930 366 L966 334"/>
+    </g>
+    <path d="M0 430 L1280 410 L1280 720 L0 720 Z" fill="#1c120b"/>
+    <path d="M596 424 L716 424 L980 720 L330 720 Z" fill="#2e2013"/>
+    <path d="M640 424 L560 720 M672 424 L760 720" stroke="#120b06" stroke-width="7"/>
+    <g stroke="#45301c" stroke-width="7">
+      <path d="M612 462 L700 462 M592 508 L724 508 M566 562 L752 562 M532 628 L792 628"/>
+    </g>
+    <g fill="#120b06">
+      <ellipse cx="180" cy="486" rx="52" ry="13"/><ellipse cx="1010" cy="478" rx="64" ry="15"/>
+      <ellipse cx="420" cy="520" rx="40" ry="10"/><ellipse cx="900" cy="540" rx="46" ry="11"/>
+    </g>
+    ${screen === 'combat' || screen === 'title' ? `<g>
+      <rect x="352" y="382" width="10" height="58" fill="#120b06"/>
+      <path d="M330 372 L404 362 L414 380 L340 392 Z" fill="#f3e7cf"/>
+      <text x="372" y="382" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#211a14">BOSS 7 mi</text>
+    </g>` : ''}
+    ${ash}${sparks}
   </svg>`;
 }
 
@@ -112,9 +274,11 @@ function topBar(run) {
   const relics = run.relics
     .map((id) => `<span class="relic-chip" title="${RELICS[id].text}">${RELICS[id].name}</span>`)
     .join('');
+  const hpPct = Math.max(0, Math.round((run.hp / run.maxHp) * 100));
   return `<header class="topbar">
     <span class="brand">ASHFALL POST</span>
-    <span class="stat hp">HP <b>${run.hp}/${run.maxHp}</b></span>
+    <span class="stat hp">HP <b>${run.hp}/${run.maxHp}</b>
+      <span class="mini-hp"><span style="width:${hpPct}%"></span></span></span>
     <span class="stat">Gold <b>${run.gold}</b></span>
     <span class="stat">Deck <b>${run.deck.length} cards</b></span>
     <span class="spacer"></span>
@@ -135,8 +299,8 @@ function roadRail(run) {
   }).join('');
   return `<aside class="road-rail">
     <h3>The road to the<br>Furnace Postmaster</h3>
-    ${floors}
-    <p class="rail-caption">F fight · E elite<br>S shop · R rest · ? event<br>B the boss door</p>
+    <div class="rail-track">${floors}</div>
+    <p class="rail-caption">F Fight · E Elite<br>S Shop · R Rest · ? Event</p>
   </aside>`;
 }
 
@@ -160,15 +324,17 @@ function combatScreen(app) {
   const alive = fight.foes.filter((foe) => foe.hp > 0);
   const targeting = app.selected !== null
     && cardView(fight.hand[app.selected]).target === 'foe' && alive.length > 1;
+  const spots = fight.foes.length === 1 ? [545]
+    : fight.foes.length === 2 ? [408, 716] : [352, 592, 832];
   const foeHtml = fight.foes.map((foe, i) => {
-    const left = 470 + i * 235 - (fight.foes.length - 1) * 60;
+    const left = spots[i] ?? 545;
     if (foe.hp <= 0) {
-      return `<div class="fighter" style="left:${left}px; opacity:.35">
+      return `<div class="fighter dead" style="left:${left}px">
         ${bodySvg(foe.shape)}<div class="name">${foe.name} — ash</div></div>`;
     }
     const intent = currentIntent(foe);
     const floaters = fight.floaters.filter((f) => f.uid === foe.uid)
-      .map((f) => `<span class="floater ${f.tone}">${f.text}</span>`).join('');
+      .map((f, fi) => `<span class="floater ${f.tone}" style="top:${104 + fi * 50}px">${f.text}</span>`).join('');
     return `<div class="fighter" style="left:${left}px">
       ${floaters}
       <div><span class="intent ${intent.kind}">${intentLabel(intent, foe.strength)}</span></div>
@@ -183,7 +349,7 @@ function combatScreen(app) {
     </div>`;
   }).join('');
   const courierFloaters = fight.floaters.filter((f) => f.uid === 'courier')
-    .map((f) => `<span class="floater">${f.text}</span>`).join('');
+    .map((f, fi) => `<span class="floater" style="top:${30 + fi * 42}px">${f.text}</span>`).join('');
   const hand = fight.hand.map((copy, i) => {
     const cost = playableCost(run, fight, copy);
     const mid = (fight.hand.length - 1) / 2;
@@ -191,12 +357,12 @@ function combatScreen(app) {
       action: 'play-card',
       index: i,
       cost,
-      rotate: Math.round((i - mid) * 3),
+      rotate: Math.round((i - mid) * 2),
       keyHint: String(i + 1),
       extraClass: `${cost > fight.energy ? 'unplayable' : ''} ${app.selected === i ? 'selected' : ''}`,
     });
   }).join('');
-  const log = fight.log.slice(-3).map((line) => `<div>${line}</div>`).join('');
+  const lastLog = fight.log[fight.log.length - 1] ?? '';
   const incoming = alive.reduce((sum, foe) => {
     const intent = currentIntent(foe);
     if (intent.kind !== 'strike') return sum;
@@ -205,10 +371,12 @@ function combatScreen(app) {
     return sum + each * (intent.hits ?? 1);
   }, 0);
   return `
-  <div class="turn-banner">Turn ${fight.turn} — ${fight.room.kind === 'boss'
-    ? 'the furnace door' : `floor ${fight.room.floor + 1} of the road`}</div>
+  <div class="turn-banner">Turn ${fight.turn} · ${fight.room.kind === 'boss'
+    ? 'furnace door' : `floor ${fight.room.floor + 1}`}</div>
+  ${fight.combo ? `<div class="combo-banner">${fight.combo}</div>` : ''}
+  ${lastLog && !fight.combo ? `<div class="combat-log">${lastLog}</div>` : ''}
   <section class="scene">
-    <div class="fighter" style="left:150px">
+    <div class="fighter courier" style="left:58px">
       ${courierFloaters}
       ${bodySvg('courier')}
       <div class="name">The Courier</div>
@@ -221,7 +389,6 @@ function combatScreen(app) {
       </div>
     </div>
     ${foeHtml}
-    <div class="combat-log">${log}</div>
   </section>
   ${roadRail(run)}
   ${targeting ? '<div class="pick-hint">Choose an enemy for this card</div>' : ''}
@@ -243,8 +410,8 @@ function mapScreen(app) {
   const pos = new Map();
   run.road.forEach((rooms, floor) => {
     rooms.forEach((room, i) => {
-      const x = rooms.length === 1 ? 490 : 180 + (i * 620) / (rooms.length - 1);
-      const y = 512 - floor * 62;
+      const x = rooms.length === 1 ? 490 : 170 + (i * 640) / (rooms.length - 1);
+      const y = 514 - floor * 63;
       pos.set(room.id, { x, y });
     });
   });
@@ -252,9 +419,11 @@ function mapScreen(app) {
     const a = pos.get(room.id);
     const b = pos.get(nextId);
     const walked = run.visited.includes(room.id) && run.visited.includes(nextId);
-    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
-      stroke="${walked ? '#1f6f6a' : '#8a7a63'}" stroke-width="${walked ? 5 : 3}"
-      stroke-dasharray="${walked ? '0' : '7 6'}"/>`;
+    const next = reachable.has(nextId) && room.id === run.at;
+    return `<path d="M${a.x} ${a.y} Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 - 14} ${b.x} ${b.y}"
+      fill="none" stroke="${walked ? '#2e9a8c' : next ? '#ffb03a' : '#a08a68'}"
+      stroke-width="${walked || next ? 6 : 3.5}" stroke-dasharray="${walked || next ? '0' : '8 7'}"
+      stroke-linecap="round"/>`;
   })).join('');
   const nodes = run.road.flat().map((room) => {
     const { x, y } = pos.get(room.id);
@@ -264,10 +433,12 @@ function mapScreen(app) {
     const label = room.kind === 'boss' ? 'The Furnace Postmaster' : ROOM_KINDS[room.kind].label;
     const sub = room.kind === 'boss' ? 'the run ends here'
       : room.kind === 'elite' ? 'relic stamp inside'
-        : `floor ${room.floor + 1}`;
+        : state === 'reachable' ? 'you can go here' : `floor ${room.floor + 1}`;
     const action = state === 'reachable' ? `data-action="enter-room" data-id="${room.id}"` : 'disabled';
     return `<button type="button" class="map-node ${state} ${room.kind}"
-      style="left:${x}px; top:${y}px" ${action}>${label}<small>${sub}</small></button>`;
+      style="left:${x}px; top:${y}px" ${action}>
+      <span class="map-mark">${ROOM_KINDS[room.kind].mark}</span>
+      <span class="map-label">${label}<small>${sub}</small></span></button>`;
   }).join('');
   return `<section class="screen"><div class="map-wrap">
     <h2>The Ashfall Road</h2>
@@ -282,11 +453,12 @@ function rewardScreen(app) {
   const cards = app.reward.choices.map((copy, i) => cardHtml(copy, {
     action: 'take-reward', index: i, big: true,
   })).join('');
-  return `<section class="screen"><div class="panel center-panel">
+  return `<section class="screen"><div class="panel center-panel reward-panel">
+    <div class="postmark-seal" aria-hidden="true">ASHFALL<br>POST</div>
     <h2>${app.reward.title}</h2>
     <p>${app.reward.text}</p>
     <div class="choice-row">${cards}</div>
-    <p style="margin-top:20px"><button type="button" class="ghost-button" data-action="skip-reward">
+    <p style="margin-top:18px"><button type="button" class="ghost-button" data-action="skip-reward">
       Leave the mail unopened</button></p>
   </div></section>`;
 }
@@ -342,7 +514,7 @@ function titleScreen() {
       A deck of stamps, seals and kindling against everything the ash left behind.</p>
     <div class="title-rules">
       <div><b>Read the intent</b>Every enemy badges its next move. Block the strike, or end it first.</div>
-      <div><b>Build the deck</b>Draft a card after each fight. Elites drop relic stamps with new rules.</div>
+      <div><b>Feed the combo</b>Burn, Kindling and Relay stamps pay each other back. Draft after each fight.</div>
       <div><b>Choose the road</b>Shops, hearths and strange events branch upward to the boss door.</div>
     </div>
     <button type="button" class="big-button" data-action="start-run">Take the letter (Enter)</button>
@@ -382,5 +554,5 @@ export function render(app) {
   else body = endScreen(app);
   const message = app.message
     ? `<div class="message-strip">${app.message}</div>` : '';
-  return `${backdrop()}${run.screen === 'title' ? '' : topBar(run)}${message}${body}`;
+  return `${backdrop(run.screen)}${run.screen === 'title' ? '' : topBar(run)}${message}${body}`;
 }

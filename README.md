@@ -7,7 +7,9 @@
 A roguelike deckbuilder: you are the last courier of the Ashfall Post,
 carrying one undelivered letter across eight floors of burnt road to the
 Furnace Postmaster. Read each enemy's intent badge, spend three energy a
-turn, stack Burn and Kindling, draft a card after every fight, take relic
+turn, stack Burn and Kindling, chain Relay Stamps that refund themselves on
+Burning targets, turn Burn into Block with the Ash Ledger, draft a card
+after every fight, take relic
 stamps from elites, and choose your road through shops, cold hearths and
 strange events. The map always ends at the furnace door.
 

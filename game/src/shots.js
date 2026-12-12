@@ -16,7 +16,8 @@ function midRun(app, helpers) {
     { id: 'twineBind', up: false },
     { id: 'parcelDrop', up: false },
     { id: 'ashCloak', up: false },
-    { id: 'doubleFrank', up: true },
+    { id: 'relayStamp', up: false },
+    { id: 'ashLedger', up: false },
   );
   run.hp = 51;
   run.gold = 87;
@@ -65,17 +66,29 @@ function poseCover(app, helpers) {
   fight.kindling = 5;
   // A hand worth reading: burn, area, guard, bind, heavy hit.
   fight.hand = [
-    { id: 'emberStamp', up: true },
+    { id: 'relayStamp', up: false },
     { id: 'cinderFan', up: false },
-    { id: 'ashCloak', up: false },
+    { id: 'ashLedger', up: false },
     { id: 'twineBind', up: false },
     { id: 'parcelDrop', up: false },
   ];
   fight.energy = 2;
   fight.turn = 3;
+  fight.combo = 'KINDLING +5 waiting for the next stamp';
+  fight.floaters = [
+    { uid: fight.foes[0].uid, text: '-13', tone: 'crit' },
+    { uid: fight.foes[0].uid, text: 'BURN 4', tone: 'burn' },
+  ];
+  // Turn 3 piles: three cards already spent, one exhausted for energy.
+  fight.discardPile = [
+    { id: 'postmark', up: false },
+    { id: 'waxSeal', up: false },
+    { id: 'emberStamp', up: true },
+  ];
+  fight.exhaustPile = [{ id: 'expressRoute', up: false }];
+  fight.drawPile = fight.drawPile.slice(0, 8);
   fight.log = [
-    'Played Ember Stamp+. Cinder Hound catches Burn.',
-    'Kindling waits for the next stamp.',
+    'Ember Stamp+ lands through Vulnerable. The Hound is Burning, so Relay Stamp refunds itself.',
   ];
   run.screen = 'combat';
   helpers.draw();
@@ -91,11 +104,11 @@ function poseReward(app, helpers) {
   const run = midRun(app, helpers);
   app.reward = {
     title: 'The road pays out',
-    text: '+31 gold. The elite drops a relic stamp: Furnace Charm — your Burn deals +1 damage. Draft one card into your deck, or leave the mail unopened.',
+    text: '+31 gold. The elite drops a relic stamp: Furnace Charm, your Burn deals +1 damage. Draft one card into your deck, or leave the mail unopened.',
     choices: [
       { id: 'deadLetter', up: false },
-      { id: 'stokeTheFurnace', up: false },
-      { id: 'expressRoute', up: true },
+      { id: 'relayStamp', up: false },
+      { id: 'ashLedger', up: false },
     ],
   };
   run.screen = 'reward';
@@ -113,20 +126,33 @@ function poseBoss(app, helpers) {
   const fight = app.fight;
   fight.foes[0].hp = 86;
   fight.foes[0].burn = 6;
-  fight.foes[0].block = 14;
+  fight.foes[0].vulnerable = 2;
+  fight.foes[0].block = 0;
+  fight.foes[0].intentIndex = 2;
   fight.block = 11;
   fight.hand = [
     { id: 'deadLetter', up: false },
-    { id: 'waxSeal', up: true },
+    { id: 'ashLedger', up: false },
     { id: 'kindling', up: false },
-    { id: 'doubleFrank', up: true },
+    { id: 'relayStamp', up: false },
     { id: 'secondWind', up: false },
   ];
   fight.energy = 3;
   fight.turn = 4;
+  fight.combo = 'DEAD LETTER feeds on Burn +18';
+  fight.floaters = [
+    { uid: fight.foes[0].uid, text: 'BURN -6', tone: 'burn' },
+  ];
+  fight.discardPile = [
+    { id: 'postmark', up: false },
+    { id: 'emberStamp', up: true },
+    { id: 'waxSeal', up: true },
+    { id: 'twineBind', up: false },
+  ];
+  fight.exhaustPile = [{ id: 'expressRoute', up: true }];
+  fight.drawPile = fight.drawPile.slice(0, 7);
   fight.log = [
-    'The Furnace Postmaster guards for 14.',
-    'Burn smoulders at the furnace door.',
+    'Burn smoulders at the furnace door. He strikes three times next.',
   ];
   run.screen = 'combat';
   helpers.draw();

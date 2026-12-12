@@ -48,8 +48,8 @@ export const CARDS = {
   },
   cinderFan: {
     name: 'Cinder Fan', cost: 1, kind: 'attack', rarity: 'uncommon', target: 'all',
-    glyph: 'fan', text: 'Deal 5 damage to ALL enemies. Apply 1 Burn to each.',
-    fx: { damage: 5, burn: 1 }, up: { damage: 8, burn: 2, text: 'Deal 8 damage to ALL enemies. Apply 2 Burn to each.' },
+    glyph: 'fan', text: 'Deal 5 to ALL enemies. Apply 1 Burn to each.',
+    fx: { damage: 5, burn: 1 }, up: { damage: 8, burn: 2, text: 'Deal 8 to ALL enemies. Apply 2 Burn to each.' },
   },
   ironPostbox: {
     name: 'Iron Postbox', cost: 2, kind: 'skill', rarity: 'uncommon', target: 'self',
@@ -100,6 +100,16 @@ export const CARDS = {
     name: 'Smoke Screen', cost: 1, kind: 'skill', rarity: 'common', target: 'all',
     glyph: 'smoke', text: 'Apply 2 Weak to ALL enemies.',
     fx: { weak: 2 }, up: { weak: 3, text: 'Apply 3 Weak to ALL enemies.' },
+  },
+  relayStamp: {
+    name: 'Relay Stamp', cost: 1, kind: 'attack', rarity: 'uncommon', target: 'foe',
+    glyph: 'relay', text: 'Deal 5. If target is Burning, gain 1 Energy, draw 1.',
+    fx: { damage: 5, relay: true }, up: { damage: 7, text: 'Deal 7. If target is Burning, gain 1 Energy, draw 1.' },
+  },
+  ashLedger: {
+    name: 'Ash Ledger', cost: 1, kind: 'skill', rarity: 'uncommon', target: 'self',
+    glyph: 'ledger', text: 'Gain 4 Block +1 per Burn on all enemies.',
+    fx: { block: 4, blockPerBurn: 1 }, up: { block: 7, text: 'Gain 7 Block +1 per Burn on all enemies.' },
   },
   coalHeart: {
     name: 'Coal Heart', cost: 2, kind: 'power', rarity: 'rare', target: 'self',
