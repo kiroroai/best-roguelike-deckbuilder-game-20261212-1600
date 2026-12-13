@@ -49,6 +49,24 @@ export const FOES = {
       { kind: 'strike', value: 8 },
     ],
   },
+  sootRevenant: {
+    name: 'Soot Revenant', shape: 'wraith', hp: [34, 42],
+    pattern: [
+      { kind: 'strike', value: 8, hits: 2 },
+      { kind: 'hex', value: 2, status: 'vulnerable' },
+      { kind: 'strike', value: 14 },
+      { kind: 'guard', value: 9 },
+    ],
+  },
+  parcelBrute: {
+    name: 'Parcel Brute', shape: 'troll', hp: [52, 62],
+    pattern: [
+      { kind: 'strike', value: 15 },
+      { kind: 'guard', value: 12 },
+      { kind: 'strike', value: 7, hits: 3 },
+      { kind: 'stoke', value: 2 },
+    ],
+  },
   furnacePostmaster: {
     name: 'The Furnace Postmaster', shape: 'postmaster', hp: [118, 118],
     pattern: [
@@ -59,7 +77,26 @@ export const FOES = {
       { kind: 'hex', value: 2, status: 'weak' },
       { kind: 'strike', value: 17 },
     ],
+    // Below half health the furnace door opens: heavier strikes, no
+    // guarding, and the hex comes back as Vulnerable.
+    phase2: [
+      { kind: 'strike', value: 9, hits: 3 },
+      { kind: 'stoke', value: 3 },
+      { kind: 'strike', value: 21 },
+      { kind: 'hex', value: 2, status: 'vulnerable' },
+      { kind: 'strike', value: 11, hits: 2 },
+    ],
   },
+};
+
+// Elite modifiers: one is stamped on every elite, named on its chip so
+// the player reads the twist before spending energy. combat.js applies
+// the numbers; the text here is what the chip promises.
+export const ELITE_MODS = {
+  armored: { name: 'Armored', text: 'starts with 14 Block, guards harder' },
+  frenzied: { name: 'Frenzied', text: '+3 Strength, less health' },
+  thickSkinned: { name: 'Thick-Skinned', text: '+35% health' },
+  smoldering: { name: 'Smoldering', text: 'hexes you Weak every other turn' },
 };
 
 // Fight tables by room kind and road depth. Elites are single heavy foes
@@ -67,13 +104,14 @@ export const FOES = {
 export function fightFor(roomKind, floor, rng) {
   if (roomKind === 'boss') return ['furnacePostmaster'];
   if (roomKind === 'elite') {
-    return [floor < 5 ? 'coalGolem' : 'tollTroll'];
+    return [floor < 4 ? 'coalGolem' : floor < 6 ? 'sootRevenant' : 'parcelBrute'];
   }
   const early = [
     ['cinderHound'],
     ['emberImp', 'emberImp'],
     ['ashWraith'],
     ['cinderHound', 'emberImp'],
+    ['sootRevenant'],
   ];
   const late = [
     ['tollTroll'],
@@ -81,6 +119,8 @@ export function fightFor(roomKind, floor, rng) {
     ['coalGolem'],
     ['emberImp', 'ashWraith', 'emberImp'],
     ['cinderHound', 'cinderHound'],
+    ['sootRevenant', 'emberImp'],
+    ['parcelBrute'],
   ];
   const table = floor < 4 ? early : late;
   return table[Math.floor(rng() * table.length)];

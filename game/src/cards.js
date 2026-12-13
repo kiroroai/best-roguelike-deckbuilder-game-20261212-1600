@@ -116,6 +116,93 @@ export const CARDS = {
     glyph: 'heart', text: 'Power: gain 1 extra Energy each turn.',
     fx: { power: 'energy' }, up: { cost: 1, text: 'Power: gain 1 extra Energy each turn.' },
   },
+  sootSweep: {
+    name: 'Soot Sweep', cost: 1, kind: 'attack', rarity: 'common', target: 'all',
+    glyph: 'sweep', text: 'Deal 3 damage to ALL enemies. Draw 1.',
+    fx: { damage: 3, draw: 1 }, up: { damage: 5, text: 'Deal 5 damage to ALL enemies. Draw 1.' },
+  },
+  letterOpener: {
+    name: 'Letter Opener', cost: 1, kind: 'attack', rarity: 'common', target: 'foe',
+    glyph: 'opener', text: 'Deal 7 damage. If this kills, draw 2.',
+    fx: { damage: 7, drawOnKill: 2 }, up: { damage: 10, text: 'Deal 10 damage. If this kills, draw 2.' },
+  },
+  paddedEnvelope: {
+    name: 'Padded Envelope', cost: 1, kind: 'skill', rarity: 'common', target: 'self',
+    glyph: 'padded', text: 'Gain 8 Block. If you already have Block, draw 1.',
+    fx: { block: 8, blockDrawIfBlock: 1 }, up: { block: 11, text: 'Gain 11 Block. If you already have Block, draw 1.' },
+  },
+  misdirect: {
+    name: 'Misdirect', cost: 1, kind: 'skill', rarity: 'common', target: 'foe',
+    glyph: 'misdirect', text: 'Apply 3 Weak. Gain 4 Block.',
+    fx: { weak: 3, block: 4 }, up: { weak: 4, block: 6, text: 'Apply 4 Weak. Gain 6 Block.' },
+  },
+  sackOfCoal: {
+    name: 'Sack of Coal', cost: 1, kind: 'skill', rarity: 'common', target: 'self',
+    glyph: 'sack', text: 'Gain 5 Block. Apply 2 Burn to a random enemy.',
+    fx: { block: 5, burnRandom: 2 }, up: { block: 7, burnRandom: 3, text: 'Gain 7 Block. Apply 3 Burn to a random enemy.' },
+  },
+  postageDue: {
+    name: 'Postage Due', cost: 1, kind: 'attack', rarity: 'uncommon', target: 'foe',
+    glyph: 'due', text: 'Deal 6 damage, +1 per card in your discard (max +6).',
+    fx: { damage: 6, perDiscard: 1 }, up: { damage: 9, text: 'Deal 9 damage, +1 per card in your discard (max +6).' },
+  },
+  chainLetter: {
+    name: 'Chain Letter', cost: 1, kind: 'attack', rarity: 'uncommon', target: 'all',
+    glyph: 'chain', text: 'Deal 4 damage to ALL enemies, plus 2 for each enemy.',
+    fx: { damage: 4, perFoe: 2 }, up: { damage: 6, text: 'Deal 6 damage to ALL enemies, plus 2 for each enemy.' },
+  },
+  furnaceBreath: {
+    name: 'Furnace Breath', cost: 1, kind: 'skill', rarity: 'uncommon', target: 'all',
+    glyph: 'breath', text: 'Apply 3 Burn to ALL enemies.',
+    fx: { burn: 3 }, up: { burn: 4, text: 'Apply 4 Burn to ALL enemies.' },
+  },
+  sortingTable: {
+    name: 'Sorting Table', cost: 1, kind: 'power', rarity: 'uncommon', target: 'self',
+    glyph: 'table', text: 'Power: draw 1 extra card at the start of your turn.',
+    fx: { power: 'draw' }, up: { cost: 0, text: 'Power: draw 1 extra card at the start of your turn.' },
+  },
+  sealedOrders: {
+    name: 'Sealed Orders', cost: 1, kind: 'skill', rarity: 'uncommon', target: 'self',
+    glyph: 'orders', text: 'Gain 2 Strength. Your Attacks deal +2 this fight.',
+    fx: { strength: 2 }, up: { strength: 3, text: 'Gain 3 Strength. Your Attacks deal +3 this fight.' },
+  },
+  heavyParcel: {
+    name: 'Heavy Parcel', cost: 2, kind: 'attack', rarity: 'uncommon', target: 'foe',
+    glyph: 'heavyParcel', text: 'Deal 12 damage. Gain 6 Block.',
+    fx: { damage: 12, block: 6 }, up: { damage: 16, block: 9, text: 'Deal 16 damage. Gain 9 Block.' },
+  },
+  redInk: {
+    name: 'Red Ink', cost: 1, kind: 'attack', rarity: 'uncommon', target: 'foe',
+    glyph: 'ink', text: 'Deal 6 damage. Apply 2 Vulnerable. Draw 1.',
+    fx: { damage: 6, vulnerable: 2, draw: 1 }, up: { damage: 9, text: 'Deal 9 damage. Apply 2 Vulnerable. Draw 1.' },
+  },
+  paperStorm: {
+    name: 'Paper Storm', cost: 1, kind: 'attack', rarity: 'uncommon', target: 'all',
+    glyph: 'storm', text: 'Deal 3 damage to ALL enemies twice.',
+    fx: { damage: 3, hits: 2 }, up: { damage: 4, text: 'Deal 4 damage to ALL enemies twice.' },
+  },
+  overnightExpress: {
+    name: 'Overnight Express', cost: 0, kind: 'skill', rarity: 'rare', target: 'self',
+    glyph: 'express', text: 'Draw 3 cards. Gain 1 Energy. Exhaust.',
+    fx: { draw: 3, energy: 1, exhaust: true }, up: { draw: 4, text: 'Draw 4 cards. Gain 1 Energy. Exhaust.' },
+  },
+  incinerator: {
+    name: 'Incinerator', cost: 2, kind: 'attack', rarity: 'rare', target: 'all',
+    glyph: 'incinerator', text: 'Deal 4 + total Burn on all enemies to ALL. Exhaust.',
+    fx: { damage: 4, perTotalBurn: 1, exhaust: true },
+    up: { damage: 8, text: 'Deal 8 + total Burn on all enemies to ALL. Exhaust.' },
+  },
+  postmastersSeal: {
+    name: "Postmaster's Seal", cost: 2, kind: 'power', rarity: 'rare', target: 'self',
+    glyph: 'pmseal', text: 'Power: gain 4 Block at the start of your turn.',
+    fx: { power: 'block' }, up: { cost: 1, text: 'Power: gain 4 Block at the start of your turn.' },
+  },
+  finalNotice: {
+    name: 'Final Notice', cost: 2, kind: 'attack', rarity: 'rare', target: 'foe',
+    glyph: 'notice', text: 'Deal 20 damage. Lose 3 HP. Exhaust.',
+    fx: { damage: 20, selfDamage: 3, exhaust: true },
+    up: { damage: 27, text: 'Deal 27 damage. Lose 3 HP. Exhaust.' },
+  },
 };
 
 export const STARTER_DECK = [
@@ -137,6 +224,9 @@ export const RELICS = {
   redString: { name: 'Red String', text: 'Draw 1 extra card on the first turn of each fight.' },
   furnaceCharm: { name: 'Furnace Charm', text: 'Your Burn deals +1 damage.' },
   spareSatchel: { name: 'Spare Satchel', text: 'Gain 25 gold now, and 5 more after each fight.' },
+  coalScuttle: { name: 'Coal Scuttle', text: 'Start each fight: apply 2 Burn to ALL enemies.' },
+  glassLantern: { name: 'Glass Lantern', text: 'Gain 1 extra Energy on the first turn of each fight.' },
+  ironStamp: { name: 'Iron Stamp', text: 'Your Attacks deal +1 damage.' },
 };
 
 export function cardView(copy) {

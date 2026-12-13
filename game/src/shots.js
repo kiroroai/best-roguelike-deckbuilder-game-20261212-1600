@@ -18,6 +18,8 @@ function midRun(app, helpers) {
     { id: 'ashCloak', up: false },
     { id: 'relayStamp', up: false },
     { id: 'ashLedger', up: false },
+    { id: 'furnaceBreath', up: false },
+    { id: 'sealedOrders', up: false },
   );
   run.hp = 51;
   run.gold = 87;
@@ -64,14 +66,15 @@ function poseCover(app, helpers) {
   if (fight.foes[1]) fight.foes[1].weak = 1;
   fight.block = 8;
   fight.kindling = 5;
-  // A hand worth reading: burn, area, guard, bind, heavy hit.
+  // A hand worth reading: relay combo, area burn, ledger, breath, parcel.
   fight.hand = [
     { id: 'relayStamp', up: false },
     { id: 'cinderFan', up: false },
     { id: 'ashLedger', up: false },
-    { id: 'twineBind', up: false },
-    { id: 'parcelDrop', up: false },
+    { id: 'furnaceBreath', up: false },
+    { id: 'heavyParcel', up: false },
   ];
+  fight.strength = 2;
   fight.energy = 2;
   fight.turn = 3;
   fight.combo = 'KINDLING +5 waiting for the next stamp';
@@ -106,9 +109,9 @@ function poseReward(app, helpers) {
     title: 'The road pays out',
     text: '+31 gold. The elite drops a relic stamp: Furnace Charm, your Burn deals +1 damage. Draft one card into your deck, or leave the mail unopened.',
     choices: [
-      { id: 'deadLetter', up: false },
-      { id: 'relayStamp', up: false },
-      { id: 'ashLedger', up: false },
+      { id: 'incinerator', up: false },
+      { id: 'overnightExpress', up: false },
+      { id: 'finalNotice', up: false },
     ],
   };
   run.screen = 'reward';
@@ -124,24 +127,31 @@ function poseBoss(app, helpers) {
   run.visited.push(room.id);
   app.fight = startFight(run, room);
   const fight = app.fight;
-  fight.foes[0].hp = 86;
-  fight.foes[0].burn = 6;
-  fight.foes[0].vulnerable = 2;
-  fight.foes[0].block = 0;
-  fight.foes[0].intentIndex = 2;
+  // Phase II, the moment after the door came off: half health, the new
+  // pattern already promising three strikes, Burn still collecting.
+  const boss = fight.foes[0];
+  boss.hp = 52;
+  boss.burn = 6;
+  boss.vulnerable = 2;
+  boss.block = 15;
+  boss.strength = 3;
+  boss.phase2 = true;
+  boss.pattern = boss.phase2Pattern;
+  boss.intentIndex = 0;
   fight.block = 11;
   fight.hand = [
     { id: 'deadLetter', up: false },
-    { id: 'ashLedger', up: false },
+    { id: 'incinerator', up: false },
     { id: 'kindling', up: false },
     { id: 'relayStamp', up: false },
-    { id: 'secondWind', up: false },
+    { id: 'overnightExpress', up: false },
   ];
   fight.energy = 3;
-  fight.turn = 4;
-  fight.combo = 'DEAD LETTER feeds on Burn +18';
+  fight.turn = 6;
+  fight.combo = 'PHASE II: door open.';
   fight.floaters = [
-    { uid: fight.foes[0].uid, text: 'BURN -6', tone: 'burn' },
+    { uid: boss.uid, text: 'PHASE II', tone: 'crit' },
+    { uid: boss.uid, text: 'BURN -6', tone: 'burn' },
   ];
   fight.discardPile = [
     { id: 'postmark', up: false },
@@ -152,7 +162,7 @@ function poseBoss(app, helpers) {
   fight.exhaustPile = [{ id: 'expressRoute', up: true }];
   fight.drawPile = fight.drawPile.slice(0, 7);
   fight.log = [
-    'Burn smoulders at the furnace door. He strikes three times next.',
+    'The door is off its hinges. Three strikes are coming, and Burn is still collecting.',
   ];
   run.screen = 'combat';
   helpers.draw();

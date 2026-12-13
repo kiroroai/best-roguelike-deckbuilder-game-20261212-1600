@@ -74,7 +74,7 @@ button:focus-visible, [tabindex]:focus-visible {
 }
 
 /* ---------- combat scene ---------- */
-.scene { position: absolute; top: 46px; left: 0; right: 168px; height: 424px; z-index: 2; }
+.scene { position: absolute; top: 46px; left: 0; right: 168px; height: 400px; z-index: 2; }
 .road-rail {
   position: absolute; top: 46px; right: 0; width: 168px; height: 674px;
   background: rgba(20, 14, 10, 0.94);
@@ -382,6 +382,23 @@ button:focus-visible, [tabindex]:focus-visible {
   background: var(--bone); color: var(--ink); border: 3px solid var(--ink);
   border-radius: 10px; padding: 8px 18px; font-size: 18px; font-weight: bold;
 }
+/* Coach forecast: one stamped line between the fighters and the hand,
+   reading the same numbers the intent badges promise. */
+.coach-strip {
+  position: absolute; top: 450px; left: 462px; transform: translateX(-50%); z-index: 7;
+  max-width: 800px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(16, 11, 8, 0.9); color: #ffd9a0; border: 2px solid var(--gold);
+  border-radius: 999px; padding: 6px 18px; font-size: 15.5px; font-weight: bold;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+}
+.mod-chip {
+  display: inline-block; margin: 2px 0 5px; padding: 3px 12px;
+  background: #3a1d12; color: #ffb08a; border: 2px solid var(--ember);
+  border-radius: 999px; font-size: 13.5px; font-weight: bold; letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.mod-chip.phase { background: var(--blood); color: #ffe9b8; border-color: var(--gold); }
+
 @media (prefers-reduced-motion: reduce) {
   .card, .end-turn, .big-button { transition: none; }
   .floater { animation: none; opacity: 1; }

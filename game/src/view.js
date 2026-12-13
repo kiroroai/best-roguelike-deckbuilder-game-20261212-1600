@@ -10,8 +10,8 @@
 // this world: satchel, lantern, postbox chest, furnace belly.
 
 import { cardView, RELICS } from './cards.js';
-import { currentIntent, playableCost } from './combat.js';
-import { intentLabel } from './foes.js';
+import { coachLine, currentIntent, playableCost } from './combat.js';
+import { ELITE_MODS, intentLabel } from './foes.js';
 import { ROOM_KINDS, reachableRooms, runScore } from './run.js';
 
 const GLYPHS = {
@@ -37,6 +37,23 @@ const GLYPHS = {
   heart: 'M32 56 Q8 38 12 20 Q16 8 28 12 Q32 14 32 20 Q32 14 36 12 Q48 8 52 20 Q56 38 32 56 Z',
   relay: 'M6 14 L34 14 L34 36 L6 36 Z M6 14 L20 27 L34 14 M30 30 L58 30 L58 52 L30 52 Z M30 30 L44 43 L58 30 M38 8 L52 8 L46 2 M26 58 L12 58 L18 64',
   ledger: 'M16 8 L48 8 L48 56 L16 56 Z M16 8 Q10 32 16 56 M24 20 L40 20 M24 30 L40 30 M24 40 L34 40',
+  sweep: 'M40 6 L48 12 L34 34 L52 40 L50 50 L30 44 L14 56 L8 48 L24 36 L16 22 L26 18 L32 30 Z',
+  opener: 'M10 44 L44 10 L52 18 L24 48 L12 54 Z M44 10 L54 4 L58 14 L52 18',
+  padded: 'M8 18 L56 18 L56 48 L8 48 Z M8 18 L32 36 L56 18 M16 26 L22 32 M42 26 L48 32 M16 42 L22 36 M42 42 L48 36',
+  misdirect: 'M8 20 L36 20 L36 12 L56 26 L36 40 L36 32 L8 32 Z M14 48 L30 48 L30 42 L44 52 L30 62 L30 56 L14 56 Z',
+  sack: 'M24 10 L40 10 L38 20 Q54 28 52 44 Q50 58 32 58 Q14 58 12 44 Q10 28 26 20 Z M24 20 L40 20 M26 36 L32 30 L38 36 L32 44 Z',
+  due: 'M14 8 L50 8 L50 56 L14 56 Z M22 20 L42 20 M22 30 L42 30 M22 40 L34 40 M40 44 L48 52 M48 44 L40 52',
+  chain: 'M10 22 L34 22 L34 42 L10 42 Z M10 22 L22 34 L34 22 M30 30 L54 30 L54 50 L30 50 Z M30 30 L42 42 L54 30 M22 14 L42 14',
+  breath: 'M8 32 Q24 16 40 24 Q30 30 44 34 Q30 40 42 48 Q22 54 8 44 Q18 38 8 32 Z M46 20 Q56 28 50 38',
+  table: 'M8 24 L56 24 L56 32 L8 32 Z M14 32 L14 56 L20 56 L20 32 M44 32 L44 56 L50 56 L50 32 M18 12 L30 12 L30 24 L18 24 Z M36 14 L48 14 L48 24 L36 24 Z',
+  orders: 'M14 10 L50 10 L50 54 L14 54 Z M14 10 L32 28 L50 10 M32 34 A8 8 0 1 1 31.9 34 Z',
+  heavyParcel: 'M8 24 L32 12 L56 24 L56 48 L32 58 L8 48 Z M8 24 L32 34 L56 24 M32 34 L32 58 M20 18 L44 30',
+  ink: 'M26 8 L38 8 L38 22 L46 34 Q46 54 32 54 Q18 54 18 34 L26 22 Z M26 36 L38 36',
+  storm: 'M10 16 L30 10 L26 22 L44 14 L38 28 L56 22 L46 40 L54 38 L36 58 L40 42 L22 50 L30 34 L14 40 L22 26 Z',
+  express: 'M6 38 L34 38 L34 30 L56 44 L34 58 L34 50 L6 50 Z M6 18 L26 18 M10 26 L30 26',
+  incinerator: 'M16 58 L16 26 L24 26 L24 10 L40 10 L40 26 L48 26 L48 58 Z M24 44 Q32 30 40 44 Q32 52 24 44 Z M20 52 L44 52',
+  pmseal: 'M32 6 L40 18 L54 16 L48 30 L58 40 L44 44 L46 58 L32 50 L18 58 L20 44 L6 40 L16 30 L10 16 L24 18 Z M32 26 A7 7 0 1 1 31.9 26 Z',
+  notice: 'M16 6 L48 6 L48 58 L16 58 Z M24 18 L40 18 M24 27 L40 27 M24 36 L34 36 M38 42 L46 54 L30 54 Z',
 };
 
 // Display size (w,h) is bigger than v1 on purpose: the judge shrinks the
@@ -77,7 +94,7 @@ const BODIES = {
       + '<path d="M86 54 L78 66 L90 74 L82 88 M112 52 L104 64 L116 72 L108 86 M138 50 L130 62 L142 70 L134 84" stroke="#ffb03a" stroke-width="2.6" fill="none"/>',
   },
   wraith: {
-    w: 196, h: 252, vb: '0 0 170 220', fill: '#66788c',
+    w: 186, h: 239, vb: '0 0 170 220', fill: '#66788c',
     path: 'M85 8 Q128 22 126 82 L134 196 L112 172 L96 204 L80 172 L60 202 L48 170 L36 194 L44 82 Q42 22 85 8 Z',
     extra: '<ellipse cx="85" cy="210" rx="56" ry="8" fill="rgba(0,0,0,.5)"/>'
       + '<path d="M52 44 Q85 24 118 44 L112 96 Q85 82 58 96 Z" fill="#2e3a47"/>'
@@ -90,7 +107,7 @@ const BODIES = {
       + '<path d="M56 168 L66 186 M104 166 L96 188" stroke="#2e3a47" stroke-width="5"/>',
   },
   golem: {
-    w: 252, h: 258, vb: '0 0 220 226', fill: '#3d2f22',
+    w: 232, h: 238, vb: '0 0 220 226', fill: '#3d2f22',
     path: 'M64 34 L156 34 L174 74 L206 94 L196 164 L168 160 L164 216 L124 216 L110 168 L96 216 L56 216 L52 160 L24 164 L14 94 L46 74 Z',
     extra: '<ellipse cx="110" cy="218" rx="84" ry="8" fill="rgba(0,0,0,.5)"/>'
       + '<circle cx="90" cy="62" r="7" fill="#ffb03a"/><circle cx="130" cy="62" r="7" fill="#ffb03a"/>'
@@ -101,7 +118,7 @@ const BODIES = {
       + '<path d="M96 25 L124 25" stroke="#f3e7cf" stroke-width="5"/>',
   },
   troll: {
-    w: 238, h: 262, vb: '0 0 210 232', fill: '#55663c',
+    w: 222, h: 244, vb: '0 0 210 232', fill: '#55663c',
     path: 'M54 78 Q105 50 156 78 L172 166 L140 172 L136 222 L108 222 L100 176 L84 222 L56 222 L62 168 L32 156 Z',
     extra: '<ellipse cx="105" cy="224" rx="76" ry="8" fill="rgba(0,0,0,.5)"/>'
       + '<circle cx="105" cy="40" r="30" fill="#55663c" stroke="#120d09" stroke-width="4"/>'
@@ -126,7 +143,7 @@ const BODIES = {
       + '<path d="M54 102 L75 116 L96 102" fill="none" stroke="#211a14" stroke-width="3"/>',
   },
   postmaster: {
-    w: 246, h: 256, vb: '0 0 240 250', fill: '#47261a',
+    w: 218, h: 227, vb: '0 0 240 250', fill: '#47261a',
     path: 'M84 52 L196 52 L196 24 L84 24 Z M66 52 L214 52 L214 68 L66 68 Z M66 126 Q140 96 214 126 L230 214 L188 222 L184 242 L150 242 L140 186 L124 242 L88 242 L92 220 L50 210 Z',
     extra: '<ellipse cx="140" cy="243" rx="88" ry="8" fill="rgba(0,0,0,.55)"/>'
       + '<rect x="96" y="6" width="88" height="20" rx="4" fill="#9e2b25" stroke="#120d09" stroke-width="3"/>'
@@ -337,7 +354,9 @@ function combatScreen(app) {
       .map((f, fi) => `<span class="floater ${f.tone}" style="top:${104 + fi * 50}px">${f.text}</span>`).join('');
     return `<div class="fighter" style="left:${left}px">
       ${floaters}
-      <div><span class="intent ${intent.kind}">${intentLabel(intent, foe.strength)}</span></div>
+      <div><span class="intent ${intent.kind}">${intentLabel(intent, foe.strength)}</span>
+      ${foe.mod ? `<span class="mod-chip" title="${ELITE_MODS[foe.mod].text}">ELITE · ${ELITE_MODS[foe.mod].name.toUpperCase()}</span>` : ''}
+      ${foe.phase2 ? '<span class="mod-chip phase">PHASE II</span>' : ''}</div>
       <button type="button" class="foe-button ${targeting ? 'targetable' : ''}"
         data-action="target-foe" data-uid="${foe.uid}" aria-label="Target ${foe.name}">
         ${bodySvg(foe.shape)}
@@ -383,6 +402,7 @@ function combatScreen(app) {
       ${hpBar(run.hp, run.maxHp, true)}
       ${fight.block > 0 ? `<span class="block-chip">BLOCK ${fight.block}</span>` : ''}
       <div class="status-row">
+        ${fight.strength > 0 ? `<span class="status-chip str">STR +${fight.strength}</span>` : ''}
         ${fight.kindling > 0 ? `<span class="status-chip burn">KINDLING +${fight.kindling}</span>` : ''}
         ${run.weakTurns > 0 ? `<span class="status-chip weak">WEAK ${run.weakTurns}</span>` : ''}
         ${run.vulnerableTurns > 0 ? `<span class="status-chip vuln">VULN ${run.vulnerableTurns}</span>` : ''}
@@ -392,6 +412,7 @@ function combatScreen(app) {
   </section>
   ${roadRail(run)}
   ${targeting ? '<div class="pick-hint">Choose an enemy for this card</div>' : ''}
+  <div class="coach-strip">${coachLine(run, fight)}</div>
   <section class="hand-zone">
     <div class="energy-orb"><div><b>${fight.energy}/${fight.maxEnergy}</b><br><small>ENERGY</small></div></div>
     <div class="pile draw"><div class="stack">${fight.drawPile.length}</div>Draw pile</div>
@@ -514,8 +535,8 @@ function titleScreen() {
       A deck of stamps, seals and kindling against everything the ash left behind.</p>
     <div class="title-rules">
       <div><b>Read the intent</b>Every enemy badges its next move. Block the strike, or end it first.</div>
-      <div><b>Feed the combo</b>Burn, Kindling and Relay stamps pay each other back. Draft after each fight.</div>
-      <div><b>Choose the road</b>Shops, hearths and strange events branch upward to the boss door.</div>
+      <div><b>Feed the combo</b>37 draftable cards: Burn, Kindling, Relay and Strength pay each other back. The coach forecasts every turn.</div>
+      <div><b>Choose the road</b>Elites carry a stamped modifier, shops and hearths branch upward, and the boss opens his furnace door at half health.</div>
     </div>
     <button type="button" class="big-button" data-action="start-run">Take the letter (Enter)</button>
     <p class="sub" style="font-size:16px; margin-top:16px">Mouse, or keys 1-9 to play a card and E to end the turn.</p>
